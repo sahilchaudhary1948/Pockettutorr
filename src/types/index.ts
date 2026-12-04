@@ -1,0 +1,15 @@
+export type LevelId='school'|'diploma'|'ug'|'pg'|'professional';
+export type Theme='light'|'dark';
+export interface Profile{name:string;email:string;level:LevelId|'';course:string;stream:string;specialization:string;term:string;institution:string;subjects:string[];uiLang:string;contentLang:string}
+export interface Topic{name:string;done:boolean}
+export interface Unit{name:string;topics:Topic[]}
+export type Syllabus=Record<string,Unit[]>;
+export const EMPTY_PROFILE:Profile={name:'',email:'',level:'',course:'',stream:'',specialization:'',term:'',institution:'',subjects:[],uiLang:'English',contentLang:'English'};
+export interface ChatMsg{role:'user'|'assistant';content:string}
+export interface Question{q:string;options:string[];answer:number;explanation:string;difficulty?:string}
+export interface TestRun{id:number;qs:Question[];minutes?:number;title:string;subject:string;topic:string;kind:'quiz'|'mock'}
+export type LibType='note'|'card'|'explanation';
+export type Rating='easy'|'medium'|'difficult';
+export interface LibItem{id:string;type:LibType;course:string;subject:string;topic:string;title:string;body:string;createdAt:number;updatedAt:number;rating?:Rating;reviewed?:boolean}
+export interface TestResult{id:string;kind:'quiz'|'mock';subject:string;topic:string;total:number;correct:number;unanswered:number;at:number}
+export interface RevisionData{revised:Record<string,number>;due:Record<string,string>}
