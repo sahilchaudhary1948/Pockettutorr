@@ -2,6 +2,7 @@
 // The API key is read ONLY from the server-side environment variable ANTHROPIC_API_KEY.
 // NOTE: serverless instances are stateless. The rate limit, concurrency guard and daily budget below live in memory
 // per warm instance, so they are best-effort protections. Also set a spend limit in your Anthropic console.
+import {getAnthropicApiKey} from '../lib/anthropic.mjs';
 const num=(k,d)=>{const v=Number(process.env[k]);return Number.isFinite(v)&&v>0?v:d};
 const cfg=()=>({model:process.env.AI_MODEL||'claude-sonnet-4-6',upstream:process.env.AI_API_URL||'https://api.anthropic.com/v1/messages',
 perIpPerMin:num('RATE_LIMIT_PER_MIN',20),dailyBudget:num('DAILY_REQUEST_BUDGET',300),maxConcurrent:num('MAX_CONCURRENT_REQUESTS',3),
@@ -32,7 +33,7 @@ if(!Number.isInteger(mt)||mt<1)return null;
 return{system,messages:messages.map(m=>({role:m.role,content:m.content})),maxTokens:Math.min(mt,C.maxOutTokens)}}
 export default async (req,context)=>{
 if(req.method!=='POST')return json(405,{code:'bad_response'},{Allow:'POST'});
-const C=cfg(),key=process.env.ANTHROPIC_API_KEY;
+const C=cfg(),key=getAnthropicApiKey();
 if(!key)return json(503,{code:'not_configured'});
 if(!(req.headers.get('content-type')||'').includes('application/json'))return json(415,{code:'bad_response'});
 const ip=context?.ip||req.headers.get('x-nf-client-connection-ip')||'unknown';

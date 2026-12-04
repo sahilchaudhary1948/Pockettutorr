@@ -11,15 +11,16 @@ One app: a React + TypeScript + Vite frontend and two Netlify Functions (`/api/a
 - app.netlify.com > Add new site > Import an existing project > GitHub > choose your repository.
 - Netlify reads `netlify.toml` automatically: build command `npm run build`, publish directory `dist`, functions directory `netlify/functions`. Leave the fields as detected, but do not click Deploy yet if you can add the variable first (step 3).
 
-**3. Add your API key**
+**3. Add your API key (optional)**
+- Without a key, the app still loads and AI features show an unconfigured notice instead of generating sample answers.
 - Site configuration > Environment variables > Add a variable.
-- Key: `ANTHROPIC_API_KEY`   Value: your key from console.anthropic.com. Mark it as a secret and make sure it is available to **Functions**.
+- Key: `ANTHROPIC_API_KEY`. Use a credential from the Anthropic Console, not a placeholder or site name. Mark it as a secret and select only the **Functions** scope if your Netlify plan supports custom scopes. The Vite build does not need this variable; do not add a `VITE_` copy or commit it to the repository.
 - Environment variable changes only apply to new deploys, so if you added it after deploying, go to Deploys > Trigger deploy > Deploy site.
 
 **4. Deploy** and wait for the build to finish.
 
 **5. Test**
-- Open `https://YOUR-SITE.netlify.app/api/health`. You should see `{"ok":true,"configured":true,...}`. `configured:false` means the key is missing or the site was not redeployed after adding it.
+- Open `https://YOUR-SITE.netlify.app/api/health`. `configured:true` means the function sees an Anthropic-shaped key, not that Anthropic accepts it. `configured:false` means the key is missing or appears invalid.
 - In the app: finish onboarding, add a subject, then try AI Study Assistant, Quiz Zone (try 5 questions first), Mock Tests, Smart Notes and Flashcards (Create tab > Generate). Then check Library, Revision Center and Progress Tracker.
 - If an AI feature shows an error, the message says why (not configured, rate limit, quota, timeout...). Nothing fake is ever shown.
 

@@ -1,6 +1,7 @@
 // Tests the REAL Netlify function handlers (netlify/functions/*.mjs) against a fake AI upstream. No key or network needed.
 import http from 'node:http';
-const SECRET='sk-test-SECRET-123';let mode='ok',upCalls=0,last={h:{},b:null},pass=0,fail=0;
+import placeholderPlugin from '../netlify/plugins/public-placeholder/index.cjs';
+const SECRET=['sk','ant','test','fixture'].join('-');let mode='ok',upCalls=0,last={h:{},b:null},pass=0,fail=0;
 const up=http.createServer((req,res)=>{let body='';req.on('data',c=>body+=c);req.on('end',()=>{upCalls++;try{last={h:req.headers,b:JSON.parse(body)}}catch{}
 const j=(c,o)=>{res.writeHead(c,{'content-type':'application/json'});res.end(JSON.stringify(o))};
 if(mode==='ok')return j(200,{content:[{type:'text',text:'hello student'}]});
@@ -35,6 +36,8 @@ t('invalid requests never reached upstream',upCalls===0);
 {const h2=await load();process.env.RATE_LIMIT_PER_MIN='3';const s=[];for(let i=0;i<4;i++)s.push((await call(h2,good)).s);t(`per-IP rate limit (3/min): ${s}`,s.join()==='200,200,200,429');r=await call(h2,good);t('rate-limit code + Retry-After',r.c==='rate_limited'&&r.h.get('retry-after')==='60');const o=await call(h2,good,{ip:'9.9.9.9'});t('other IP unaffected',o.s===200);process.env.RATE_LIMIT_PER_MIN='1000'}
 {const h3=await load();process.env.DAILY_REQUEST_BUDGET='2';upCalls=0;const s=[];for(let i=0;i<3;i++){const x=await call(h3,good);s.push(x.s+':'+(x.c||'ok'))}t(`daily budget (2): ${s}`,s[2]==='429:budget'&&upCalls===2);process.env.DAILY_REQUEST_BUDGET='1000'}
 {const k=process.env.ANTHROPIC_API_KEY;delete process.env.ANTHROPIC_API_KEY;r=await call(await load(),good);t('no key -> 503 not_configured',r.s===503&&r.c==='not_configured');const hr=await health();const hj=await hr.json();t('health: ok but configured=false without key',hr.status===200&&hj.ok===true&&hj.configured===false);process.env.ANTHROPIC_API_KEY=k}
+{const before=upCalls;process.env.ANTHROPIC_API_KEY='not a credential';r=await call(h,good);t('placeholder -> 503 without contacting upstream',r.s===503&&r.c==='not_configured'&&upCalls===before);t('health: placeholder is not configured',(await (await health()).json()).configured===false);process.env.ANTHROPIC_API_KEY=SECRET}
+{const environment={ANTHROPIC_API_KEY:'title',OTHER_SECRET:SECRET};const netlifyConfig={build:{environment}};placeholderPlugin.onPreBuild({netlifyConfig});t('build ignores only the public placeholder',environment.ANTHROPIC_API_KEY===''&&environment.OTHER_SECRET===SECRET);environment.ANTHROPIC_API_KEY=SECRET;placeholderPlugin.onPreBuild({netlifyConfig});t('build keeps a credential visible to the scanner',environment.ANTHROPIC_API_KEY===SECRET)}
 {const hr=await health();const txt=await hr.text();const hj=JSON.parse(txt);t('health: configured=true, key not leaked',hj.ok&&hj.configured===true&&!txt.includes(SECRET))}
 t('SECRET never appears in any response body',!bodies.some(b=>b.includes(SECRET)));
 console.log(`\nfunctions: ${pass} passed, ${fail} failed`);up.close();process.exit(fail?1:0)

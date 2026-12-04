@@ -9,6 +9,9 @@
 [functions]
   node_bundler = "esbuild"
 
+[[plugins]]
+  package = "./netlify/plugins/public-placeholder"
+
 # API routes -> Netlify Functions (same origin; no CORS and no separate server needed)
 [[redirects]]
   from = "/api/ai"

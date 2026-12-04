@@ -2,7 +2,7 @@
 import type {ChatMsg} from '../types';
 export type AiErrorCode='not_configured'|'rate_limited'|'quota'|'budget'|'unavailable'|'bad_response'|'busy'|'server_busy'|'timeout'|'network';
 const MSG:Record<AiErrorCode,string>={
-not_configured:"The AI service isn't set up yet. The site owner needs to add ANTHROPIC_API_KEY in the Netlify environment variables and redeploy (see README).",
+not_configured:"The AI service isn't configured. Please contact the site owner.",
 rate_limited:'Too many requests in a short time. Please wait a minute, then try again.',
 quota:"The AI provider's usage quota has run out. Try again later or check the API plan. Nothing is retried automatically.",
 budget:"This app's daily AI usage limit has been reached. Please try again after it resets.",
